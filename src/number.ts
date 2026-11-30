@@ -15,7 +15,7 @@ export const processNumber = (value: string, masked = true, opts: MaskOptions): 
   const fraction = opts.number?.fraction ?? 0
 
   let formatter = createFormatter(0, fraction, opts)
-  const parts = formatter.formatToParts(1000.12)
+  const parts = formatter.formatToParts(1000000.12)
   const group = parts.find((part) => part.type === 'group')?.value ?? ' '
   const decimal = parts.find((part) => part.type === 'decimal')?.value ?? '.'
   const float = prepare(value, group, decimal)
