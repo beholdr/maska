@@ -215,3 +215,15 @@ test('float input', () => {
   expect(mask.masked(1234.56)).toBe('1 234,56')
   expect(mask.unmasked(1234.56)).toBe('1234.56')
 })
+
+test('arabic number', () => {
+  const mask = new Mask({ number: { locale: 'ar-EG', fraction: 2 } })
+  const masked = mask.masked('1234')
+
+  expect(masked).toBe('١٬٢٣٤')
+  expect(mask.masked(masked)).toBe(masked)
+  expect(mask.unmasked('1234')).toBe('1234')
+  expect(mask.unmasked(masked)).toBe('1234')
+  expect(mask.masked('١٬٢٣٤٫٥٦')).toBe('١٬٢٣٤٫٥٦')
+  expect(mask.unmasked('١٬٢٣٤٫٥٦')).toBe('1234.56')
+})

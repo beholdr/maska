@@ -1,7 +1,24 @@
 import { MaskOptions } from './mask'
 
+const digitRegex = /\p{Nd}/gu
+const digitTest = /\p{Nd}/u
+
+const normalizeDigits = (input: string): string =>
+  input.replace(digitRegex, (digit) => {
+    const code = digit.codePointAt(0) as number
+    let start = code
+
+    while (digitTest.test(String.fromCodePoint(start - 1))) {
+      start -= 1
+    }
+
+    return String((code - start) % 10)
+  })
+
 const prepare = (input: string, group: string, decimal: string): string =>
-  input.replaceAll(group, '').replace(decimal, '.').replace('..', '.').replace(/[^.\d]/g, '')
+  normalizeDigits(input.replaceAll(group, '').replace(decimal, '.'))
+    .replace('..', '.')
+    .replace(/[^.\d]/g, '')
 
 const createFormatter = (min: number, max: number, opts: MaskOptions): Intl.NumberFormat =>
   new Intl.NumberFormat(opts.number?.locale ?? 'en', {
