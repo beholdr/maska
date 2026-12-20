@@ -175,6 +175,32 @@ test('initial brazilian number', () => {
   expect(mask.masked('1,23')).toBe('1,23')
 })
 
+test('number grouping in spanish and italian', () => {
+  for (const locale of ['es', 'it']) {
+    for (const fraction of [0, 2]) {
+      const mask = new Mask({ number: { locale, fraction } })
+      const value = mask.masked('1234567')
+
+      expect(value).toBe('1.234.567')
+      expect(mask.masked(value)).toBe(value)
+      expect(mask.unmasked('1234567')).toBe('1234567')
+      expect(mask.unmasked(value)).toBe('1234567')
+      expect(mask.masked(mask.masked('12345') + '6')).toBe('123.456')
+    }
+  }
+})
+
+test('fractional number grouping in spanish and italian', () => {
+  for (const locale of ['es', 'it']) {
+    const mask = new Mask({ number: { locale, fraction: 2 } })
+
+    expect(mask.masked('-12.345,10')).toBe('-12.345,10')
+    expect(mask.unmasked('-12.345,10')).toBe('-12345.10')
+    expect(mask.masked('12.345,')).toBe('12.345,')
+    expect(mask.unmasked('12.345,')).toBe('12345')
+  }
+})
+
 // https://github.com/beholdr/maska/issues/228
 test('NaN check', () => {
   const mask = new Mask({ number: { locale: 'uk', fraction: 2 } })
