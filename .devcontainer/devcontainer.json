@@ -1,9 +1,14 @@
 {
   "name": "maska",
   "image": "mcr.microsoft.com/devcontainers/typescript-node:5-22-trixie",
+  "initializeCommand": "mkdir -p \"$HOME/.local/share/opencode\" \"$HOME/.config/opencode\"",
+  "features": {
+    "ghcr.io/sliekens/devcontainer-features/opencode:1": {}
+  },
   "customizations": {
     "vscode": {
       "extensions": [
+        "sst-dev.opencode",
         "Vue.volar"
       ]
     }
