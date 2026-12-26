@@ -131,6 +131,25 @@ describe('test init', () => {
     expect(logSpy).not.toHaveBeenCalledWith('Maska: input of `%s` type is not supported', 'email');
     expect(input).toHaveValue('123');
   })
+
+  test('init multiple with unsupported type', async () => {
+    document.body.innerHTML = `
+      <input data-maska="#-#">
+      <input data-maska="#-#" type="number">
+      <input data-maska="#-#">
+    `
+    const inputs = <NodeListOf<HTMLInputElement>>(
+      document.querySelectorAll('[data-maska]')
+    )
+    const mask = new MaskInput('[data-maska]')
+
+    expect(mask.items.has(inputs[0])).toBe(true)
+    expect(mask.items.has(inputs[1])).toBe(false)
+    expect(mask.items.has(inputs[2])).toBe(true)
+
+    await user.type(inputs[2], '12')
+    expect(inputs[2]).toHaveValue('1-2')
+  })
 })
 
 interface HooksTestContext {
