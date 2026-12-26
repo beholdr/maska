@@ -14,6 +14,10 @@ There are 3 tokens defined by default:
 
 ?> Use `!` before token to escape symbol. For example `!#` will render `#` instead of a digit.
 
+Use `!!` for a literal exclamation mark. Escapes are processed in pairs, so
+`!!!#` renders the literal text `!#`. For example, the mask `#!!!##`
+formats `12` as `1!#2`.
+
 
 ## Custom tokens
 
