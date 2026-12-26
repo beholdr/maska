@@ -6,12 +6,14 @@ test('null mask', () => {
   const mask = new Mask({ mask: null })
 
   expect(mask.masked('1a')).toBe('1a')
+  expect(mask.completed('1a')).toBe(false)
 })
 
 test('empty string mask', () => {
   const mask = new Mask({ mask: '' })
 
   expect(mask.masked('1a')).toBe('1a')
+  expect(mask.completed('1a')).toBe(false)
 })
 
 test('undefined mask', () => {
@@ -155,6 +157,9 @@ test('!##.# mask', () => {
   expect(mask.masked('a123')).toBe('#1.2')
 
   expect(mask.unmasked('a123')).toBe('12')
+
+  expect(mask.completed('1')).toBe(false)
+  expect(mask.completed('12')).toBe(true)
 })
 
 test('!##.# eager mask', () => {
@@ -169,6 +174,9 @@ test('!##.# eager mask', () => {
   expect(mask.masked('a123')).toBe('#1.2')
 
   expect(mask.unmasked('a123')).toBe('12')
+
+  expect(mask.completed('1')).toBe(false)
+  expect(mask.completed('12')).toBe(true)
 })
 
 test('0#.# mask', () => {
@@ -471,6 +479,9 @@ test('#!!# mask', () => {
   expect(mask.masked('a123')).toBe('1!2')
 
   expect(mask.unmasked('a123')).toBe('12')
+
+  expect(mask.completed('1')).toBe(false)
+  expect(mask.completed('12')).toBe(true)
 })
 
 test('#!!# eager mask', () => {
@@ -483,6 +494,9 @@ test('#!!# eager mask', () => {
   expect(mask.masked('a123')).toBe('1!2')
 
   expect(mask.unmasked('a123')).toBe('12')
+
+  expect(mask.completed('1')).toBe(false)
+  expect(mask.completed('12')).toBe(true)
 })
 
 test('+1 (###) ###-##-## mask', () => {
@@ -751,6 +765,7 @@ test('dynamic empty mask', () => {
   const mask = new Mask({ mask: [] })
 
   expect(mask.masked('1')).toBe('1')
+  expect(mask.completed('1')).toBe(false)
 })
 
 test('dynamic single mask', () => {
@@ -804,6 +819,94 @@ test('dynamic escaped mask', () => {
   expect(mask.masked('1234')).toBe('#12-34')
   expect(mask.masked('12345')).toBe('#12.34.5')
   expect(mask.masked('1234567')).toBe('#12.34.56')
+
+  expect(mask.completed('1')).toBe(false)
+  expect(mask.completed('12')).toBe(true)
+  expect(mask.completed('123')).toBe(false)
+  expect(mask.completed('1234')).toBe(true)
+  expect(mask.completed('12345')).toBe(false)
+  expect(mask.completed('123456')).toBe(true)
+})
+
+test('escaped custom token mask', () => {
+  const mask = new Mask({
+    mask: '+!9 (999) 999',
+    tokens: { 9: { pattern: /[0-9]/ } }
+  })
+
+  expect(mask.masked('12345')).toBe('+9 (123) 45')
+  expect(mask.masked('123456')).toBe('+9 (123) 456')
+
+  expect(mask.completed('12345')).toBe(false)
+  expect(mask.completed('123456')).toBe(true)
+  expect(mask.completed('+9 (123) 456')).toBe(true)
+})
+
+test('dynamic single escaped mask', () => {
+  const mask = new Mask({ mask: ['!#-##'] })
+
+  expect(mask.masked('12')).toBe('#-12')
+
+  expect(mask.completed('1')).toBe(false)
+  expect(mask.completed('12')).toBe(true)
+})
+
+test('dynamic function escaped mask', () => {
+  const mask = new Mask({
+    mask: (value) => (value.startsWith('1') ? '!#-##' : '!## ##')
+  })
+
+  expect(mask.masked('12')).toBe('#-12')
+  expect(mask.masked('234')).toBe('#2 34')
+
+  expect(mask.completed('1')).toBe(false)
+  expect(mask.completed('12')).toBe(true)
+  expect(mask.completed('23')).toBe(false)
+  expect(mask.completed('234')).toBe(true)
+})
+
+test('reversed escaped mask', () => {
+  const mask = new Mask({ mask: '##-!#', reversed: true })
+
+  expect(mask.masked('1')).toBe('1-#')
+  expect(mask.masked('12')).toBe('12-#')
+
+  expect(mask.completed('1')).toBe(false)
+  expect(mask.completed('12')).toBe(true)
+
+  const eagerMask = new Mask({ mask: '!#-##', reversed: true, eager: true })
+
+  expect(eagerMask.masked('1')).toBe('1')
+  expect(eagerMask.masked('12')).toBe('#-12')
+
+  expect(eagerMask.completed('1')).toBe(false)
+  expect(eagerMask.completed('12')).toBe(true)
+})
+
+test('optional and repeated escaped masks', () => {
+  const optionalMask = new Mask({
+    mask: '!0#0',
+    tokens: { 0: { pattern: /[0-9]/, optional: true } }
+  })
+
+  expect(optionalMask.masked('1')).toBe('01')
+  expect(optionalMask.masked('12')).toBe('012')
+
+  expect(optionalMask.completed('1')).toBe(false)
+  expect(optionalMask.completed('12')).toBe(true)
+
+  const repeatedMask = new Mask({
+    mask: '!9-99',
+    tokens: { 9: { pattern: /[0-9]/, repeated: true } }
+  })
+
+  expect(repeatedMask.masked('1')).toBe('9-1')
+  expect(repeatedMask.masked('12')).toBe('9-12')
+  expect(repeatedMask.masked('123')).toBe('9-123')
+
+  expect(repeatedMask.completed('1')).toBe(false)
+  expect(repeatedMask.completed('12')).toBe(true)
+  expect(repeatedMask.completed('123')).toBe(true)
 })
 
 test('tokens replaced', () => {

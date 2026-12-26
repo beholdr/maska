@@ -79,11 +79,7 @@ export class Mask {
 
     const length = this.process(String(value), mask).length
 
-    if (typeof this.opts.mask === 'string') {
-      return length >= this.opts.mask.length
-    }
-
-    return length >= mask.length
+    return length >= this.escapeMask(mask).mask.length
   }
 
   private findMask (value: string): string | null {
