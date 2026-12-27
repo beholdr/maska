@@ -2135,6 +2135,46 @@ describe('Cursor position eager mask', () => {
   })
 })
 
+describe('Cursor position when deleting switches a dynamic mask', () => {
+  const mask = ['###.###.###-##', '##.###.###/####-##']
+
+  test('eager mask: cursor stays at the end', async () => {
+    input = prepareInput({ mask, eager: true })
+
+    await user.type(input, '123456789012')
+    expect(input).toHaveValue('12.345.678/9012-')
+
+    // the first backspace only moves the cursor before the trailing literal
+    await user.type(input, '{backspace}{backspace}')
+    expect(input).toHaveValue('123.456.789-01')
+    expect(input.selectionStart).toBe(14)
+
+    await user.type(input, '{backspace}', { initialSelectionStart: 14 })
+    expect(input).toHaveValue('123.456.789-0')
+    expect(input.selectionStart).toBe(13)
+  })
+
+  test('backspace in the middle', async () => {
+    input = prepareInput({ mask })
+
+    await user.type(input, '123456789012')
+    expect(input).toHaveValue('12.345.678/9012')
+
+    await user.type(input, '{backspace}', { initialSelectionStart: 4 })
+    expect(input).toHaveValue('124.567.890-12')
+    expect(input.selectionStart).toBe(2)
+  })
+
+  test('delete in the middle', async () => {
+    input = prepareInput({ mask })
+
+    await user.type(input, '123456789012')
+    await user.type(input, '{delete}', { initialSelectionStart: 3 })
+    expect(input).toHaveValue('124.567.890-12')
+    expect(input.selectionStart).toBe(2)
+  })
+})
+
 describe('Cursor position with multi-char literals', () => {
   beforeAll(() => {
     input = prepareInput({ mask: '(###) ###-####' })
