@@ -1034,6 +1034,32 @@ describe('#-#--# eager mask', () => {
   })
 })
 
+test('backspace past eager date literals keeps only the digits typed', async () => {
+  const input = prepareInput({ mask: '##/##/20##', eager: true })
+
+  await user.type(input, '123456{backspace}{backspace}')
+  expect(input).toHaveValue('12/34/20')
+
+  await user.keyboard('{Backspace>4/}')
+  expect(input).toHaveValue('12/3')
+  expect(input.selectionStart).toBe(4)
+
+  await user.keyboard('{Backspace>4/}')
+  expect(input).toHaveValue('')
+})
+
+test('backspace inside an eager date literal preserves the typed year digits', async () => {
+  const input = prepareInput({ mask: '##/##/20##', eager: true })
+
+  await user.type(input, '123420')
+  expect(input).toHaveValue('12/34/2020')
+
+  input.setSelectionRange(8, 8)
+  await user.keyboard('{Backspace}')
+  expect(input).toHaveValue('12/34/2020')
+  expect(input.selectionStart).toBe(7)
+})
+
 describe('#2 ## mask', () => {
   beforeAll(() => {
     input = prepareInput({ mask: '#2 ##' })

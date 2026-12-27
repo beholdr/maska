@@ -39,7 +39,7 @@ Options passed in this way will be used as default values and can be overridden 
   <tr>
     <td><code>eager</code><br><code>data-maska-eager</code></td>
     <td><code>false</code></td>
-    <td>Eager mode will show static characters before you type them, e.g. when you type <code>1</code>, eager mask <code>#-#</code> will show <code>1-</code> and non-eager will show <code>1</code></td>
+    <td>Eager mode will show static characters before you type them, e.g. when you type <code>1</code>, eager mask <code>#-#</code> will show <code>1-</code> and non-eager will show <code>1</code>. With <code>##/##/20##</code>, backspacing past the automatic <code>/20</code> and deleting the last month digit leaves <code>12/3</code> from <code>12/34/20</code>.</td>
   </tr>
   <tr>
     <td><code>reversed</code><br><code>data-maska-reversed</code></td>
