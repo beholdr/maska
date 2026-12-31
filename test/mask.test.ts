@@ -469,6 +469,21 @@ test('12## eager mask', () => {
   expect(mask.unmasked('(1) 23')).toBe('12')
 })
 
+test.each([
+  {},
+  { eager: true },
+  { reversed: true },
+  { eager: true, reversed: true }
+])('consecutive escapes with %j', (options) => {
+  const mask = new Mask({ mask: '#!!!##', ...options })
+  expect(mask.masked('12')).toBe('1!#2')
+  expect(mask.unmasked('1!#2')).toBe('12')
+
+  const double = new Mask({ mask: '#!!!!#', ...options })
+  expect(double.masked('12')).toBe('1!!2')
+  expect(double.unmasked('1!!2')).toBe('12')
+})
+
 test('#!!# mask', () => {
   const mask = new Mask({ mask: '#!!#' })
 

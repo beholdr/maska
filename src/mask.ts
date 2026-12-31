@@ -101,12 +101,15 @@ export class Mask {
   private escapeMask (maskRaw: string): { mask: string, escaped: number[] } {
     const chars: string[] = []
     const escaped: number[] = []
+    let escapeNext = false
 
-    maskRaw.split('').forEach((ch, i) => {
-      if (ch === '!' && maskRaw[i - 1] !== '!') {
-        escaped.push(i - escaped.length)
+    maskRaw.split('').forEach((ch) => {
+      if (ch === '!' && !escapeNext) {
+        escaped.push(chars.length)
+        escapeNext = true
       } else {
         chars.push(ch)
+        escapeNext = false
       }
     })
 
