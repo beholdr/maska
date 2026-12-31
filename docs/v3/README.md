@@ -17,3 +17,5 @@ You can use it with vanilla javascript or with your favorite framework. Out of t
   Maska v3 demo</a> by Alexander (<a href="https://codepen.io/beholdr">@beholdr</a>)
   on <a href="https://codepen.io">CodePen</a>.
 </iframe>
+
+If the demo doesn’t appear automatically, follow the [direct link](https://codepen.io/beholdr/pen/qBGrLOW).
