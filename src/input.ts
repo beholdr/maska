@@ -21,6 +21,7 @@ export const supportedTypes = ['text', 'search', 'url', 'tel', 'password']
 export class MaskInput {
   readonly items = new Map<HTMLInputElement, Mask>()
   private readonly eventAbortController: AbortController
+  private readonly lastValues = new WeakMap<HTMLInputElement, string>()
 
   constructor (target: MaskaTarget, private options: MaskInputOptions = {}) {
     this.eventAbortController = new AbortController()
@@ -56,6 +57,7 @@ export class MaskInput {
 
       const mask = new Mask(parseInput(input, defaults))
       this.items.set(input, mask)
+      this.lastValues.set(input, input.value)
 
       queueMicrotask(() => this.updateValue(input))
     }
@@ -88,11 +90,22 @@ export class MaskInput {
     if (mask === undefined) return
 
     const isDelete = 'inputType' in e && e.inputType.startsWith('delete')
-    const isEager = mask.isEager()
+    let value = input.value
 
-    const value = (isDelete && isEager && mask.unmasked(input.value) === '')
-      ? ''
-      : input.value
+    if (isDelete && mask.isEager()) {
+      const previous = this.lastValues.get(input)
+      const pos = input.selectionStart
+      if (!mask.isReversed() && previous != null && previous.length > value.length && pos != null && pos < value.length) {
+        const prefix = value.slice(0, pos)
+        const suffix = value.slice(pos)
+        // Only discard a suffix that the mask generated, never digits typed after it.
+        if (previous.startsWith(prefix) && previous.endsWith(suffix) && mask.masked(previous.slice(0, -suffix.length)) === previous) {
+          value = prefix
+        }
+      }
+
+      if (mask.unmasked(value) === '') value = ''
+    }
 
     this.fixCursor(input, isDelete, () => this.setValue(input, value))
   }
@@ -146,6 +159,7 @@ export class MaskInput {
     if (detail === undefined) return
 
     input.value = detail.masked
+    this.lastValues.set(input, input.value)
 
     if (this.options.onMaska != null) {
       if (Array.isArray(this.options.onMaska)) {
