@@ -216,6 +216,20 @@ test('float input', () => {
   expect(mask.unmasked(1234.56)).toBe('1234.56')
 })
 
+test('float input with an exponent', () => {
+  const rest = 0.1 + 0.2 - 0.3 // 5.551115123125783e-17
+
+  expect(new Mask({ number: { fraction: 2 } }).masked(rest)).toBe('0.00')
+  expect(new Mask({ number: { fraction: 2 } }).unmasked(rest)).toBe('0.00')
+  expect(new Mask({ number: { locale: 'de', fraction: 2 } }).masked(rest)).toBe('0,00')
+  expect(new Mask({ number: { fraction: 8 } }).masked(2.5e-7)).toBe('0.00000025')
+  expect(new Mask({ number: { fraction: 8 } }).masked(-2.5e-7)).toBe('-0.00000025')
+  expect(new Mask({ number: {} }).masked(1e21)).toBe('1,000,000,000,000,000,000,000')
+
+  // letters in the text are still ignored
+  expect(new Mask({ number: {} }).masked('1e5')).toBe('15')
+})
+
 test('arabic number', () => {
   const mask = new Mask({ number: { locale: 'ar-EG', fraction: 2 } })
   const masked = mask.masked('1234')

@@ -20,6 +20,13 @@ const prepare = (input: string, group: string, decimal: string): string =>
     .replace('..', '.')
     .replace(/[^.\d]/g, '')
 
+// numbers below 1e-6 and from 1e21 are converted to a string with an exponent
+const isExponential = (input: string): boolean =>
+  input.includes('e') && String(Number(input)) === input
+
+const expandExponent = (input: string): string =>
+  Math.abs(Number(input)).toLocaleString('en', { maximumFractionDigits: 20, useGrouping: false })
+
 const createFormatter = (min: number, max: number, opts: MaskOptions): Intl.NumberFormat =>
   new Intl.NumberFormat(opts.number?.locale ?? 'en', {
     minimumFractionDigits: min,
@@ -35,7 +42,7 @@ export const processNumber = (value: string, masked = true, opts: MaskOptions): 
   const parts = formatter.formatToParts(1000000.12)
   const group = parts.find((part) => part.type === 'group')?.value ?? ' '
   const decimal = parts.find((part) => part.type === 'decimal')?.value ?? '.'
-  const float = prepare(value, group, decimal)
+  const float = isExponential(value) ? expandExponent(value) : prepare(value, group, decimal)
 
   if (Number.isNaN(parseFloat(float))) return sign
 
